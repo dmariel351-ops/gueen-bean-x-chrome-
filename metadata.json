@@ -1,0 +1,6 @@
+{
+  "name": "Green Chrome",
+  "description": "Navegador privado Material Design con bloqueador de anuncios integrado, modo oscuro forzado, inicio automático en incógnito y extensión descargable para escritorio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
