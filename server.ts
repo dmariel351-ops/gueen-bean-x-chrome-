@@ -322,6 +322,18 @@ const SANDBOX_BRIDGE_SCRIPT = (antiFingerprint: boolean) => `
       return;
     }
 
+    if (!inInput && !ev.ctrlKey && !ev.metaKey && !ev.altKey && k === 'm' && !ev.repeat) {
+      ev.preventDefault();
+      window.parent.postMessage({ type: 'greenchrome:shortcut', action: 'roblox' }, '*');
+      return;
+    }
+
+    if (!inInput && !ev.ctrlKey && !ev.metaKey && !ev.altKey && k === 'c' && !ev.repeat) {
+      ev.preventDefault();
+      window.parent.postMessage({ type: 'greenchrome:shortcut', action: 'ball-clone' }, '*');
+      return;
+    }
+
     if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
     if (ev.key === '<' || ev.key === '>' || ev.code === 'IntlBackslash' || (ev.shiftKey && ev.code === 'Comma')) {
       ev.preventDefault();

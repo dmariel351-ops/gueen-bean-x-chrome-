@@ -7,6 +7,21 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+@theme inline {
+  --color-gc-bg: var(--gc-surface-0);
+  --color-gc-surface: var(--gc-surface-1);
+  --color-gc-surface-2: var(--gc-surface-2);
+  --color-gc-surface-3: var(--gc-surface-3);
+  --color-gc-border: var(--gc-border);
+  --color-gc-text: var(--gc-text);
+  --color-gc-muted: var(--gc-text-muted);
+  --color-gc-accent: var(--gc-accent);
+  --color-gc-accent-solid: var(--gc-accent-solid);
+  --color-gc-accent-on-solid: var(--gc-accent-on-solid);
+  --color-gc-tonal: var(--gc-accent-tonal);
+  --color-gc-on-tonal: var(--gc-accent-on-tonal);
+}
+
 @layer base {
   :root {
     --gc-surface-0: #F4F7F5;
@@ -17,6 +32,8 @@
     --gc-text: #0F1A14;
     --gc-text-muted: #4B5E53;
     --gc-accent: #16A34A;
+    --gc-accent-solid: #16A34A;
+    --gc-accent-on-solid: #FFFFFF;
     --gc-accent-tonal: #DCFCE7;
     --gc-accent-on-tonal: #14532D;
   }
@@ -30,6 +47,8 @@
     --gc-text: #E6ECE8;
     --gc-text-muted: #93A69B;
     --gc-accent: #34D399;
+    --gc-accent-solid: #22C55E;
+    --gc-accent-on-solid: #052E16;
     --gc-accent-tonal: #143324;
     --gc-accent-on-tonal: #A7F3D0;
   }

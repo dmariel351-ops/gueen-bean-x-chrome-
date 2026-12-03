@@ -20,6 +20,9 @@ import {
   HeartHandshake,
   Radio,
   Pi,
+  Gamepad2,
+  Palette,
+  Circle,
 } from 'lucide-react';
 import type { SessionStats, ShieldSettings } from '../types/browser';
 
@@ -28,7 +31,10 @@ interface NewTabViewProps {
   settings: ShieldSettings;
   onNavigate: (input: string) => void;
   onOpenExtensionStudio: () => void;
-  onOpenGame: (game: 'ball' | 'xo' | 'fractals' | 'journal' | 'morse' | 'pi') => void;
+  onOpenSettings: () => void;
+  onOpenGame: (
+    game: 'ball' | 'ball-clone' | 'xo' | 'fractals' | 'journal' | 'morse' | 'pi' | 'roblox'
+  ) => void;
 }
 
 const QUICK_SITES = [
@@ -87,6 +93,7 @@ export function NewTabView({
   settings,
   onNavigate,
   onOpenExtensionStudio,
+  onOpenSettings,
   onOpenGame,
 }: NewTabViewProps) {
   const [query, setQuery] = useState('');
@@ -101,21 +108,21 @@ export function NewTabView({
   };
 
   return (
-    <div className="relative h-full w-full overflow-y-auto bg-[#F4F7F5] dark:bg-[#0B120E] text-[#0F1A14] dark:text-[#E6ECE8]">
+    <div className="relative h-full w-full overflow-y-auto bg-gc-bg text-gc-text">
       {/* Subtle atmospheric Material header backdrop */}
-      <div className="relative w-full border-b border-[#D0DCD4] dark:border-[#26382E] overflow-hidden">
+      <div className="relative w-full border-b border-gc-border overflow-hidden">
         {!backdropFailed ? (
           <img
             src="/src/assets/images/incognito_dark_backdrop_1796209205100.jpg"
             alt="Fondo oscuro arquitectónico de Green Chrome"
             referrerPolicy="no-referrer"
             onError={() => setBackdropFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover opacity-15 dark:opacity-55 pointer-events-none select-none"
+            className="absolute inset-0 w-full h-full object-cover opacity-15 dark:opacity-50 pointer-events-none select-none"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#143324]/40 via-[#0B120E] to-[#111A15]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-gc-tonal/40 via-gc-bg to-gc-surface" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F4F7F5]/75 via-[#F4F7F5]/85 to-[#F4F7F5] dark:from-[#0B120E]/55 dark:via-[#0B120E]/75 dark:to-[#0B120E]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-gc-bg/65 via-gc-bg/80 to-gc-bg" />
 
         <div className="relative max-w-4xl mx-auto px-6 py-12 md:py-16 flex flex-col items-center text-center">
           <div className="flex items-center gap-3.5 mb-5">
@@ -125,10 +132,10 @@ export function NewTabView({
                 alt="Green Chrome"
                 referrerPolicy="no-referrer"
                 onError={() => setEmblemFailed(true)}
-                className="w-14 h-14 rounded-full object-cover border border-[#D0DCD4] dark:border-[#26382E] shadow-md"
+                className="w-14 h-14 rounded-full object-cover border border-gc-border shadow-md"
               />
             ) : (
-              <div className="w-14 h-14 rounded-2xl bg-[#143324] border border-[#26382E] flex items-center justify-center text-[#34D399]">
+              <div className="w-14 h-14 rounded-2xl bg-gc-tonal border border-gc-border flex items-center justify-center text-gc-accent">
                 <ShieldCheck className="w-7 h-7" />
               </div>
             )}
@@ -136,7 +143,7 @@ export function NewTabView({
               <h1 className="text-2xl md:text-3xl font-bold font-display tracking-tight">
                 Green Chrome
               </h1>
-              <p className="text-xs md:text-sm text-[#4B5E53] dark:text-[#93A69B]">
+              <p className="text-xs md:text-sm text-gc-muted">
                 Sesión Incógnito Automática · Sin historial en disco
               </p>
             </div>
@@ -144,7 +151,7 @@ export function NewTabView({
 
           <p
             style={{ textWrap: 'balance' }}
-            className="max-w-xl text-sm md:text-base text-[#4B5E53] dark:text-[#93A69B] mb-7"
+            className="max-w-xl text-sm md:text-base text-gc-muted mb-7"
           >
             Navega en cualquier sitio web con bloqueador de anuncios integrado, modo oscuro
             forzado y protección anti-rastreo desde el primer segundo.
@@ -152,19 +159,19 @@ export function NewTabView({
 
           {/* Material Search Bar */}
           <form onSubmit={handleSubmit} className="w-full max-w-2xl">
-            <div className="flex items-center gap-3 px-4 py-3 rounded-full bg-[#FFFFFF] dark:bg-[#17231C] border border-[#D0DCD4] dark:border-[#26382E] focus-within:border-[#16A34A] dark:focus-within:border-[#34D399] focus-within:ring-2 focus-within:ring-[#22C55E]/20 shadow-sm m3-transition">
-              <Search className="w-5 h-5 text-[#4B5E53] dark:text-[#93A69B] shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3 rounded-full bg-gc-surface border border-gc-border focus-within:border-gc-accent focus-within:ring-2 focus-within:ring-gc-accent/20 shadow-sm m3-transition">
+              <Search className="w-5 h-5 text-gc-muted shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar en DuckDuckGo privado o escribir una URL (ej. wikipedia.org)"
                 aria-label="Buscar o escribir dirección web"
-                className="flex-1 bg-transparent text-sm md:text-base outline-none placeholder:text-[#4B5E53]/70 dark:placeholder:text-[#93A69B]/70"
+                className="flex-1 bg-transparent text-sm md:text-base outline-none placeholder:text-gc-muted/70"
               />
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] text-xs font-semibold hover:opacity-95 m3-transition whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 rounded-full bg-gc-accent-solid text-gc-accent-on-solid text-xs font-semibold hover:opacity-95 m3-transition whitespace-nowrap shrink-0"
               >
                 Ir
               </button>
@@ -172,26 +179,35 @@ export function NewTabView({
           </form>
 
           {/* Unboxed status metadata line */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#4B5E53] dark:text-[#93A69B]">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-gc-muted">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-gc-accent" />
               <span>Bloqueador {settings.adBlock ? 'activo' : 'en pausa'}</span>
             </span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <Moon className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+              <Moon className="w-3.5 h-3.5 text-gc-accent" />
               <span>Modo oscuro {settings.forcedDarkMode ? 'forzado' : 'desactivado'}</span>
             </span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <EyeOff className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+              <EyeOff className="w-3.5 h-3.5 text-gc-accent" />
               <span>Anti-huella {settings.antiFingerprint ? 'activo' : 'desactivado'}</span>
             </span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+              <Lock className="w-3.5 h-3.5 text-gc-accent" />
               <span>HTTPS automático</span>
             </span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="inline-flex items-center gap-1.5 text-gc-accent hover:underline font-medium"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span>Cambiar color del navegador</span>
+            </button>
           </div>
         </div>
       </div>
@@ -227,10 +243,10 @@ export function NewTabView({
         {/* Quick Sites Grid */}
         <section>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold font-display text-[#0F1A14] dark:text-[#E6ECE8]">
+            <h2 className="text-sm font-semibold font-display text-gc-text">
               Acceso rápido protegido
             </h2>
-            <span className="text-xs text-[#4B5E53] dark:text-[#93A69B]">
+            <span className="text-xs text-gc-muted">
               Cada enlace se abre con limpieza de rastreadores
             </span>
           </div>
@@ -249,20 +265,20 @@ export function NewTabView({
                       onNavigate(site.url);
                     }
                   }}
-                  className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+                  className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <div className="text-sm font-medium truncate">{site.name}</div>
-                      <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                      <div className="text-xs text-gc-muted truncate">
                         {site.domain}
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#4B5E53] dark:text-[#93A69B] opacity-0 group-hover:opacity-100 shrink-0 m3-transition" />
+                  <ArrowUpRight className="w-4 h-4 text-gc-muted opacity-0 group-hover:opacity-100 shrink-0 m3-transition" />
                 </button>
               );
             })}
@@ -272,10 +288,10 @@ export function NewTabView({
         {/* Mini-games for boredom (Alt + T / Alt + 1) */}
         <section>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 className="text-sm font-semibold font-display text-[#0F1A14] dark:text-[#E6ECE8]">
+            <h2 className="text-sm font-semibold font-display text-gc-text">
               Juegos y herramientas rápidas
             </h2>
-            <span className="text-xs text-[#4B5E53] dark:text-[#93A69B]">
+            <span className="text-xs text-gc-muted">
               También puedes escribir 67 o buscar xeno en la barra superior
             </span>
           </div>
@@ -283,20 +299,20 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('ball')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <CircleDot className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Pelota Verde</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Arcade de pelota y bloques
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 Alt+T
               </span>
             </button>
@@ -304,20 +320,20 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('xo')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <Grid3X3 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Juego X / O</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Bot o 2 jugadores
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 Alt+1
               </span>
             </button>
@@ -325,20 +341,20 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('fractals')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <Triangle className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Fractales</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Triángulos infinitos y más
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 Z+X
               </span>
             </button>
@@ -346,20 +362,20 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('journal')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Desahogo</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Texto libre y fondos propios
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 Z
               </span>
             </button>
@@ -367,20 +383,20 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('morse')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <Radio className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Código Morse</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Traductor, audio y telégrafo
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 1+0
               </span>
             </button>
@@ -388,33 +404,75 @@ export function NewTabView({
             <button
               type="button"
               onClick={() => onOpenGame('pi')}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] hover:bg-[#EBF1ED] dark:hover:bg-[#17231C] text-left m3-transition"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <Pi className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">Explorador de Pi</div>
-                  <div className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate">
+                  <div className="text-xs text-gc-muted truncate">
                     Números, colores y píxeles
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399] shrink-0">
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
                 Alt+&lt;
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenGame('roblox')}
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition sm:col-span-2"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
+                  <Gamepad2 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">Modo Robloxiano</div>
+                  <div className="text-xs text-gc-muted truncate">
+                    Datos curiosos, trucos pro, códigos de DOORS / Barco / MM2 y botón secreto
+                  </div>
+                </div>
+              </div>
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
+                M
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenGame('ball-clone')}
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gc-border bg-gc-surface hover:bg-gc-surface-2 text-left m3-transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
+                  <Circle className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">Pelota Multiplicadora</div>
+                  <div className="text-xs text-gc-muted truncate">
+                    Aplasta y duplica sin límites hasta el infinito (∞)
+                  </div>
+                </div>
+              </div>
+              <span className="text-xs font-mono font-semibold text-gc-accent shrink-0">
+                C
               </span>
             </button>
           </div>
         </section>
 
         {/* Desktop Browser Extension Integration Banner */}
-        <section className="rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <section className="rounded-2xl border border-gc-border bg-gc-surface p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1.5 max-w-xl">
             <h2 className="text-base font-semibold font-display">
               Úsalo también como extensión en tu navegador de escritorio
             </h2>
-            <p className="text-sm text-[#4B5E53] dark:text-[#93A69B]">
+            <p className="text-sm text-gc-muted">
               Descarga el paquete Manifest V3 listo para Chrome, Edge, Brave, Opera o Vivaldi con
               bloqueo de red, modo oscuro forzado e inicio automático en incógnito.
             </p>
@@ -423,14 +481,14 @@ export function NewTabView({
             <button
               type="button"
               onClick={onOpenExtensionStudio}
-              className="px-4 py-2.5 rounded-xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#F4F7F5] dark:bg-[#17231C] text-xs font-semibold hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] m3-transition whitespace-nowrap"
+              className="px-4 py-2.5 rounded-xl border border-gc-border bg-gc-bg text-xs font-semibold hover:bg-gc-surface-2 m3-transition whitespace-nowrap"
             >
               Ver código e instrucciones
             </button>
             <a
               href="/api/extension/download"
               download="green-chrome-extension.zip"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] text-xs font-semibold hover:opacity-95 m3-transition whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gc-accent-solid text-gc-accent-on-solid text-xs font-semibold hover:opacity-95 m3-transition whitespace-nowrap"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>Descargar Extensión (.zip)</span>
@@ -452,12 +510,12 @@ function StatTile({
   detail: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-4">
-      <div className="text-2xl font-bold font-mono tabular-nums text-[#16A34A] dark:text-[#34D399]">
+    <div className="rounded-2xl border border-gc-border bg-gc-surface p-4">
+      <div className="text-2xl font-bold font-mono tabular-nums text-gc-accent">
         {value}
       </div>
       <div className="text-xs font-medium mt-1">{label}</div>
-      <div className="text-[11px] text-[#4B5E53] dark:text-[#93A69B] mt-0.5">{detail}</div>
+      <div className="text-[11px] text-gc-muted mt-0.5">{detail}</div>
     </div>
   );
 }

@@ -25,20 +25,32 @@ import {
   HeartHandshake,
   Radio,
   Pi,
+  Gamepad2,
+  Settings,
+  Check,
+  Circle,
 } from 'lucide-react';
 import { NewTabView } from './components/NewTabView';
 import { SearchView } from './components/SearchView';
 import { ExtensionStudioView } from './components/ExtensionStudioView';
+import { SettingsView } from './components/SettingsView';
 import { PrivacyShieldPopover } from './components/PrivacyShieldPopover';
 import { ExtensionPopupPopover } from './components/ExtensionPopupPopover';
 import { AiAssistantDrawer } from './components/AiAssistantDrawer';
 import { BallGameView } from './components/BallGameView';
+import { BallCloneView } from './components/BallCloneView';
 import { TicTacToeView } from './components/TicTacToeView';
 import { FractalsView } from './components/FractalsView';
 import { JournalVentView } from './components/JournalVentView';
 import { MorseView } from './components/MorseView';
 import { PiExplorerView } from './components/PiExplorerView';
+import { RobloxModeView } from './components/RobloxModeView';
 import { Storm67Overlay } from './components/Storm67Overlay';
+import {
+  BROWSER_THEMES,
+  applyBrowserTheme,
+  type BrowserThemeId,
+} from './utils/browserTheme';
 import type {
   BrowserTab,
   SessionStats,
@@ -54,32 +66,41 @@ function createNewTab(
   initialMode:
     | 'newtab'
     | 'extension'
+    | 'settings'
     | 'game-ball'
     | 'game-xo'
     | 'fractals'
     | 'journal'
     | 'morse'
-    | 'pi' = 'newtab'
+    | 'pi'
+    | 'roblox'
+    | 'ball-clone' = 'newtab'
 ): BrowserTab {
   const titleMap = {
     newtab: 'Nueva pestaña incógnito',
     extension: 'Extensión de Escritorio',
+    settings: 'Configuración',
     'game-ball': 'Pelota Verde',
     'game-xo': 'Juego X / O',
     fractals: 'Fractales Infinitos',
     journal: 'Espacio de Desahogo',
     morse: 'Traductor Morse',
     pi: 'Explorador de Pi (π)',
+    roblox: 'Modo Robloxiano',
+    'ball-clone': 'Pelota Multiplicadora',
   } as const;
   const urlMap = {
     newtab: 'gc://newtab',
     extension: 'gc://extension',
+    settings: 'gc://settings',
     'game-ball': 'gc://game-ball',
     'game-xo': 'gc://game-xo',
     fractals: 'gc://fractals',
     journal: 'gc://journal',
     morse: 'gc://morse',
     pi: 'gc://pi',
+    roblox: 'gc://roblox',
+    'ball-clone': 'gc://ball-clone',
   } as const;
 
   return {
@@ -136,6 +157,8 @@ export default function App() {
   const [aiOpen, setAiOpen] = useState(false);
   const [storm67Open, setStorm67Open] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [themeId, setThemeId] = useState<BrowserThemeId>('green');
+  const [customThemeHex, setCustomThemeHex] = useState('#16A34A');
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const omniboxRef = useRef<HTMLInputElement | null>(null);
@@ -149,10 +172,18 @@ export default function App() {
     }
   }, [activeTabId, tabs]);
 
-  // Keep <html class="dark"> strictly synchronized with forcedDarkMode
+  // Keep <html class="dark"> strictly synchronized with forcedDarkMode and browser theme palette
   useEffect(() => {
     document.documentElement.classList.toggle('dark', settings.forcedDarkMode);
-  }, [settings.forcedDarkMode]);
+    applyBrowserTheme(themeId, customThemeHex, settings.forcedDarkMode);
+  }, [settings.forcedDarkMode, themeId, customThemeHex]);
+
+  const handleSelectTheme = useCallback((nextId: BrowserThemeId, nextHex?: string) => {
+    setThemeId(nextId);
+    if (nextHex) {
+      setCustomThemeHex(nextHex);
+    }
+  }, []);
 
   // Sync omnibox text when switching tabs
   useEffect(() => {
@@ -248,6 +279,28 @@ export default function App() {
         return;
       }
 
+      if (input === 'gc://settings') {
+        updateTab(tabId, (prev) => {
+          const nextHistory = pushHistory
+            ? [...prev.history.slice(0, prev.historyIndex + 1), 'gc://settings']
+            : prev.history;
+          return {
+            ...prev,
+            title: 'Configuración',
+            url: 'gc://settings',
+            displayUrl: 'gc://settings',
+            mode: 'settings',
+            isLoading: false,
+            html: '',
+            errorMessage: undefined,
+            blockedByOrigin: false,
+            history: nextHistory,
+            historyIndex: pushHistory ? nextHistory.length - 1 : prev.historyIndex,
+          };
+        });
+        return;
+      }
+
       if (input === '67') {
         setStorm67Open(true);
         return;
@@ -259,7 +312,9 @@ export default function App() {
         input === 'gc://fractals' ||
         input === 'gc://journal' ||
         input === 'gc://morse' ||
-        input === 'gc://pi'
+        input === 'gc://pi' ||
+        input === 'gc://roblox' ||
+        input === 'gc://ball-clone'
       ) {
         const mode =
           input === 'gc://game-ball'
@@ -272,7 +327,11 @@ export default function App() {
                   ? 'journal'
                   : input === 'gc://morse'
                     ? 'morse'
-                    : 'pi';
+                    : input === 'gc://pi'
+                      ? 'pi'
+                      : input === 'gc://roblox'
+                        ? 'roblox'
+                        : 'ball-clone';
         const title =
           mode === 'game-ball'
             ? 'Pelota Verde'
@@ -284,7 +343,11 @@ export default function App() {
                   ? 'Espacio de Desahogo'
                   : mode === 'morse'
                     ? 'Traductor Morse'
-                    : 'Explorador de Pi (π)';
+                    : mode === 'pi'
+                      ? 'Explorador de Pi (π)'
+                      : mode === 'roblox'
+                        ? 'Modo Robloxiano'
+                        : 'Pelota Multiplicadora';
         updateTab(tabId, (prev) => {
           const nextHistory = pushHistory
             ? [...prev.history.slice(0, prev.historyIndex + 1), input]
@@ -443,19 +506,33 @@ export default function App() {
   );
 
   const openGameTab = useCallback(
-    (game: 'ball' | 'xo' | 'fractals' | 'journal' | 'morse' | 'pi') => {
+    (
+      game:
+        | 'ball'
+        | 'ball-clone'
+        | 'xo'
+        | 'fractals'
+        | 'journal'
+        | 'morse'
+        | 'pi'
+        | 'roblox'
+    ) => {
       const targetMode =
         game === 'ball'
           ? 'game-ball'
-          : game === 'xo'
-            ? 'game-xo'
-            : game === 'fractals'
-              ? 'fractals'
-              : game === 'journal'
-                ? 'journal'
-                : game === 'morse'
-                  ? 'morse'
-                  : 'pi';
+          : game === 'ball-clone'
+            ? 'ball-clone'
+            : game === 'xo'
+              ? 'game-xo'
+              : game === 'fractals'
+                ? 'fractals'
+                : game === 'journal'
+                  ? 'journal'
+                  : game === 'morse'
+                    ? 'morse'
+                    : game === 'pi'
+                      ? 'pi'
+                      : 'roblox';
       const existing = tabs.find((t) => t.mode === targetMode);
       if (existing) {
         setActiveTabId(existing.id);
@@ -488,6 +565,8 @@ export default function App() {
       } else if (event.data && event.data.type === 'greenchrome:shortcut') {
         if (event.data.action === 'game-ball') {
           openGameTab('ball');
+        } else if (event.data.action === 'ball-clone') {
+          openGameTab('ball-clone');
         } else if (event.data.action === 'game-xo') {
           openGameTab('xo');
         } else if (event.data.action === 'fractals') {
@@ -498,6 +577,8 @@ export default function App() {
           openGameTab('morse');
         } else if (event.data.action === 'pi') {
           openGameTab('pi');
+        } else if (event.data.action === 'roblox') {
+          openGameTab('roblox');
         }
       }
     };
@@ -505,7 +586,7 @@ export default function App() {
     return () => window.removeEventListener('message', onMessage);
   }, [loadTargetInTab, openGameTab, resolvedActiveTab]);
 
-  // Global Keyboard shortcuts (Ctrl+L Omnibox, Alt+T Pelota, Alt+1 X/O, Z Desahogo, Z+X Fractales)
+  // Global Keyboard shortcuts (Ctrl+L Omnibox, Alt+T Pelota, C Pelota Multiplicadora, Alt+1 X/O, Z Desahogo, Z+X Fractales)
   useEffect(() => {
     const pressedKeys = new Set<string>();
     let singleZTimer: number | null = null;
@@ -566,6 +647,32 @@ export default function App() {
           singleZTimer = null;
           openGameTab('journal');
         }, 220);
+        return;
+      }
+
+      if (
+        !inInput &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        keyLower === 'm' &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        openGameTab('roblox');
+        return;
+      }
+
+      if (
+        !inInput &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        keyLower === 'c' &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        openGameTab('ball-clone');
         return;
       }
 
@@ -630,7 +737,9 @@ export default function App() {
     }
   };
 
-  const handleAddTab = (mode: 'newtab' | 'extension' | 'game-ball' | 'game-xo' = 'newtab') => {
+  const handleAddTab = (
+    mode: 'newtab' | 'extension' | 'settings' | 'game-ball' | 'game-xo' = 'newtab'
+  ) => {
     const tab = createNewTab(mode);
     setTabs((prev) => [...prev, tab]);
     setActiveTabId(tab.id);
@@ -720,15 +829,27 @@ export default function App() {
     }
   };
 
+  const openSettingsTab = () => {
+    const existing = tabs.find((t) => t.mode === 'settings');
+    if (existing) {
+      setActiveTabId(existing.id);
+      setShieldOpen(false);
+      setExtensionOpen(false);
+      setMenuOpen(false);
+    } else {
+      handleAddTab('settings');
+    }
+  };
+
   const pageBlockedTotal =
     (resolvedActiveTab?.blockedAds || 0) + (resolvedActiveTab?.blockedTrackers || 0);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F4F7F5] dark:bg-[#0B120E] text-[#0F1A14] dark:text-[#E6ECE8]">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-gc-bg text-gc-text">
       {/* Material Design 3 Browser Top Chrome */}
       <header
         ref={toolbarRef}
-        className="relative z-40 shrink-0 bg-[#EBF1ED] dark:bg-[#111A15] border-b border-[#D0DCD4] dark:border-[#26382E]"
+        className="relative z-40 shrink-0 bg-gc-surface-2 border-b border-gc-border"
       >
         {/* Row 1: Tab Strip */}
         <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-1">
@@ -740,7 +861,7 @@ export default function App() {
                 resolvedActiveTab && loadTargetInTab(resolvedActiveTab.id, 'gc://newtab')
               }
               title="Green Chrome — Inicio Incógnito"
-              className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-[#DFE8E2] dark:hover:bg-[#1E2E25] shrink-0 m3-transition"
+              className="flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-gc-surface-3 shrink-0 m3-transition"
             >
               <img
                 src="/src/assets/images/green_chrome_icon_1796209740154.jpg"
@@ -762,29 +883,35 @@ export default function App() {
                     key={tab.id}
                     className={`group flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-t-xl border-b-2 text-xs max-w-[200px] min-w-[110px] cursor-pointer select-none m3-transition ${
                       isActive
-                        ? 'bg-[#FFFFFF] dark:bg-[#17231C] border-[#16A34A] dark:border-[#34D399] text-[#0F1A14] dark:text-[#E6ECE8] font-medium'
-                        : 'border-transparent text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#DFE8E2]/70 dark:hover:bg-[#1E2E25]/60'
+                        ? 'bg-gc-surface border-gc-accent text-gc-text font-medium'
+                        : 'border-transparent text-gc-muted hover:bg-gc-surface-3/70'
                     }`}
                     onClick={() => setActiveTabId(tab.id)}
                   >
                     {tab.mode === 'extension' ? (
-                      <Puzzle className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Puzzle className="w-3.5 h-3.5 text-gc-accent shrink-0" />
+                    ) : tab.mode === 'settings' ? (
+                      <Settings className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'game-ball' ? (
-                      <CircleDot className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <CircleDot className="w-3.5 h-3.5 text-gc-accent shrink-0" />
+                    ) : tab.mode === 'ball-clone' ? (
+                      <Circle className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'game-xo' ? (
-                      <Grid3X3 className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Grid3X3 className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'fractals' ? (
-                      <Triangle className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Triangle className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'journal' ? (
-                      <HeartHandshake className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <HeartHandshake className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'morse' ? (
-                      <Radio className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Radio className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'pi' ? (
-                      <Pi className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Pi className="w-3.5 h-3.5 text-gc-accent shrink-0" />
+                    ) : tab.mode === 'roblox' ? (
+                      <Gamepad2 className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'search' ? (
-                      <Search className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <Search className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : tab.mode === 'newtab' ? (
-                      <EyeOff className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0" />
+                      <EyeOff className="w-3.5 h-3.5 text-gc-accent shrink-0" />
                     ) : (
                       <Globe className="w-3.5 h-3.5 shrink-0 opacity-80" />
                     )}
@@ -796,7 +923,7 @@ export default function App() {
                         e.stopPropagation();
                         handleCloseTab(tab.id);
                       }}
-                      className="p-0.5 rounded-md opacity-70 hover:opacity-100 hover:bg-[#EBF1ED] dark:hover:bg-[#26382E] shrink-0"
+                      className="p-0.5 rounded-md opacity-70 hover:opacity-100 hover:bg-gc-surface-3 shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -810,15 +937,15 @@ export default function App() {
               onClick={() => handleAddTab('newtab')}
               aria-label="Nueva pestaña incógnito"
               title="Nueva pestaña incógnito"
-              className="p-1.5 rounded-xl text-[#4B5E53] dark:text-[#93A69B] hover:text-[#0F1A14] dark:hover:text-[#E6ECE8] hover:bg-[#DFE8E2] dark:hover:bg-[#1E2E25] shrink-0 m3-transition"
+              className="p-1.5 rounded-xl text-gc-muted hover:text-gc-text hover:bg-gc-surface-3 shrink-0 m3-transition"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
 
           {/* Auto-Incognito indicator */}
-          <div className="hidden md:flex items-center gap-2 text-[11px] text-[#4B5E53] dark:text-[#93A69B] shrink-0 pr-1">
-            <EyeOff className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+          <div className="hidden md:flex items-center gap-2 text-[11px] text-gc-muted shrink-0 pr-1">
+            <EyeOff className="w-3.5 h-3.5 text-gc-accent" />
             <span className="whitespace-nowrap">
               {settings.autoIncognito ? 'Incógnito automático activo' : 'Modo estándar'}
             </span>
@@ -826,7 +953,7 @@ export default function App() {
         </div>
 
         {/* Row 2: Material Design Navigation Bar & Omnibox */}
-        <div className="flex items-center gap-2 px-3 py-2 bg-[#FFFFFF] dark:bg-[#17231C]">
+        <div className="flex items-center gap-2 px-3 py-2 bg-gc-surface">
           {/* Nav Controls */}
           <div className="flex items-center gap-0.5 shrink-0">
             <IconButton
@@ -863,7 +990,7 @@ export default function App() {
           <div className="relative flex-1 min-w-0">
             <form
               onSubmit={handleOmniboxSubmit}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F4F7F5] dark:bg-[#0B120E] border border-[#D0DCD4] dark:border-[#26382E] focus-within:border-[#16A34A] dark:focus-within:border-[#34D399] focus-within:ring-2 focus-within:ring-[#22C55E]/20 m3-transition"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gc-bg border border-gc-border focus-within:border-gc-accent focus-within:ring-2 focus-within:ring-gc-accent/20 m3-transition"
             >
               {/* Privacy Shield Trigger */}
               <button
@@ -874,7 +1001,7 @@ export default function App() {
                   setMenuOpen(false);
                 }}
                 title="Escudo de seguridad y privacidad"
-                className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#DCFCE7] dark:bg-[#143324] text-[#14532D] dark:text-[#A7F3D0] text-xs font-medium shrink-0 hover:opacity-90 m3-transition"
+                className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gc-tonal text-gc-on-tonal text-xs font-medium shrink-0 hover:opacity-90 m3-transition"
               >
                 {settings.adBlock ? (
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -891,7 +1018,7 @@ export default function App() {
               {resolvedActiveTab?.mode === 'web' && (
                 <Lock
                   aria-label="Conexión protegida"
-                  className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399] shrink-0 hidden sm:block"
+                  className="w-3.5 h-3.5 text-gc-accent shrink-0 hidden sm:block"
                 />
               )}
 
@@ -902,7 +1029,7 @@ export default function App() {
                 onChange={(e) => setOmniboxValue(e.target.value)}
                 placeholder="Buscar en privado o escribir URL (ej. wikipedia.org)"
                 aria-label="Barra de direcciones y búsqueda privada"
-                className="flex-1 min-w-0 bg-transparent text-xs md:text-sm outline-none placeholder:text-[#4B5E53]/70 dark:placeholder:text-[#93A69B]/70"
+                className="flex-1 min-w-0 bg-transparent text-xs md:text-sm outline-none placeholder:text-gc-muted/70"
               />
 
               {omniboxValue && (
@@ -913,7 +1040,7 @@ export default function App() {
                     setOmniboxValue('');
                     omniboxRef.current?.focus();
                   }}
-                  className="p-1 rounded-full text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] shrink-0"
+                  className="p-1 rounded-full text-gc-muted hover:bg-gc-surface-2 shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -931,8 +1058,8 @@ export default function App() {
                 aria-label="Alternar modo oscuro forzado"
                 className={`p-1.5 rounded-full shrink-0 m3-transition ${
                   settings.forcedDarkMode
-                    ? 'text-[#16A34A] dark:text-[#34D399] bg-[#DCFCE7]/70 dark:bg-[#143324]'
-                    : 'text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25]'
+                    ? 'text-gc-accent bg-gc-tonal/80'
+                    : 'text-gc-muted hover:bg-gc-surface-2'
                 }`}
               >
                 {settings.forcedDarkMode ? (
@@ -966,15 +1093,15 @@ export default function App() {
               title="Guardián Green AI — Asistente privado"
               className={`flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-medium m3-transition whitespace-nowrap shrink-0 ${
                 aiOpen
-                  ? 'bg-[#DCFCE7] dark:bg-[#143324] text-[#14532D] dark:text-[#A7F3D0]'
-                  : 'text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] hover:text-[#0F1A14] dark:hover:text-[#E6ECE8]'
+                  ? 'bg-gc-tonal text-gc-on-tonal'
+                  : 'text-gc-muted hover:bg-gc-surface-2 hover:text-gc-text'
               }`}
             >
               <img
                 src="/assets/aistudio/image_48ac6996.png"
                 alt="Guardián Green AI"
                 referrerPolicy="no-referrer"
-                className="w-6 h-6 rounded-lg object-cover object-top border border-[#D0DCD4] dark:border-[#26382E] bg-[#0B120E] shrink-0"
+                className="w-6 h-6 rounded-lg object-cover object-top border border-gc-border bg-gc-bg shrink-0"
               />
               <span className="hidden md:inline">Guardián IA</span>
             </button>
@@ -989,8 +1116,8 @@ export default function App() {
               title="Extensión Green Chrome para navegadores de escritorio"
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium m3-transition whitespace-nowrap shrink-0 ${
                 extensionOpen
-                  ? 'bg-[#DCFCE7] dark:bg-[#143324] text-[#14532D] dark:text-[#A7F3D0]'
-                  : 'text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] hover:text-[#0F1A14] dark:hover:text-[#E6ECE8]'
+                  ? 'bg-gc-tonal text-gc-on-tonal'
+                  : 'text-gc-muted hover:bg-gc-surface-2 hover:text-gc-text'
               }`}
             >
               <Puzzle className="w-4 h-4 shrink-0" />
@@ -1001,11 +1128,17 @@ export default function App() {
               type="button"
               onClick={handleShredSession}
               title="Destruir sesión e iniciar nuevo incógnito"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] hover:text-[#0F1A14] dark:hover:text-[#E6ECE8] m3-transition whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-gc-muted hover:bg-gc-surface-2 hover:text-gc-text m3-transition whitespace-nowrap shrink-0"
             >
-              <Flame className="w-4 h-4 shrink-0 text-[#16A34A] dark:text-[#34D399]" />
+              <Flame className="w-4 h-4 shrink-0 text-gc-accent" />
               <span className="hidden xl:inline">Nueva sesión</span>
             </button>
+
+            <IconButton
+              label="Configuración y colores"
+              onClick={openSettingsTab}
+              icon={<Settings className="w-4 h-4" />}
+            />
 
             <IconButton
               label="Menú de Green Chrome"
@@ -1031,12 +1164,54 @@ export default function App() {
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-2 w-64 z-50 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] shadow-2xl p-1.5 text-xs"
+                className="absolute right-0 top-full mt-2 w-68 z-50 rounded-2xl border border-gc-border bg-gc-surface shadow-2xl p-1.5 text-xs"
               >
+                <div className="px-3 py-2 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-gc-muted">
+                      Color del navegador
+                    </span>
+                    <button
+                      type="button"
+                      onClick={openSettingsTab}
+                      className="text-[11px] font-medium text-gc-accent hover:underline"
+                    >
+                      Más colores
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {BROWSER_THEMES.map((preset) => {
+                      const active = themeId === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          title={preset.name}
+                          aria-label={`Color ${preset.name}`}
+                          onClick={() => handleSelectTheme(preset.id, preset.hex)}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center border transition-transform hover:scale-110 ${
+                            active ? 'border-gc-text ring-2 ring-gc-accent/40' : 'border-black/20'
+                          }`}
+                          style={{ backgroundColor: preset.hex }}
+                        >
+                          {active && <Check className="w-3 h-3 text-white" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="my-1 border-t border-gc-border" />
+
                 <MenuButton
                   icon={<Plus className="w-4 h-4" />}
                   label="Nueva pestaña incógnito"
                   onClick={() => handleAddTab('newtab')}
+                />
+                <MenuButton
+                  icon={<Settings className="w-4 h-4" />}
+                  label="Configuración y colores"
+                  onClick={openSettingsTab}
                 />
                 <MenuButton
                   icon={<Puzzle className="w-4 h-4" />}
@@ -1050,9 +1225,9 @@ export default function App() {
                   href="/api/extension/download"
                   download="green-chrome-extension.zip"
                   onClick={() => setMenuOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] m3-transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gc-surface-2 m3-transition"
                 >
-                  <Download className="w-4 h-4 text-[#16A34A] dark:text-[#34D399]" />
+                  <Download className="w-4 h-4 text-gc-accent" />
                   <span>Descargar extensión (.zip)</span>
                 </a>
                 <MenuButton
@@ -1085,7 +1260,17 @@ export default function App() {
                   label="Explorador de Pi (Alt + <)"
                   onClick={() => openGameTab('pi')}
                 />
-                <div className="my-1 border-t border-[#D0DCD4] dark:border-[#26382E]" />
+                <MenuButton
+                  icon={<Gamepad2 className="w-4 h-4" />}
+                  label="Modo Robloxiano (M)"
+                  onClick={() => openGameTab('roblox')}
+                />
+                <MenuButton
+                  icon={<Circle className="w-4 h-4" />}
+                  label="Pelota Multiplicadora (C)"
+                  onClick={() => openGameTab('ball-clone')}
+                />
+                <div className="my-1 border-t border-gc-border" />
                 <MenuButton
                   icon={<Moon className="w-4 h-4" />}
                   label={
@@ -1110,8 +1295,8 @@ export default function App() {
 
         {/* Thin Material loading progress bar */}
         {resolvedActiveTab?.isLoading && (
-          <div className="h-0.5 w-full bg-[#DCFCE7] dark:bg-[#143324] overflow-hidden">
-            <div className="h-full w-1/3 bg-[#16A34A] dark:bg-[#34D399] animate-pulse" />
+          <div className="h-0.5 w-full bg-gc-tonal overflow-hidden">
+            <div className="h-full w-1/3 bg-gc-accent animate-pulse" />
           </div>
         )}
       </header>
@@ -1125,13 +1310,27 @@ export default function App() {
             settings={settings}
             onNavigate={(input) => loadTargetInTab(resolvedActiveTab.id, input)}
             onOpenExtensionStudio={openExtensionStudio}
+            onOpenSettings={openSettingsTab}
             onOpenGame={openGameTab}
+          />
+        )}
+
+        {resolvedActiveTab?.mode === 'settings' && (
+          <SettingsView
+            themeId={themeId}
+            customHex={customThemeHex}
+            settings={settings}
+            onSelectTheme={handleSelectTheme}
+            onToggleSetting={handleToggleSetting}
+            onShredSession={handleShredSession}
           />
         )}
 
         {resolvedActiveTab?.mode === 'game-ball' && (
           <BallGameView onSwitchToXO={() => openGameTab('xo')} />
         )}
+
+        {resolvedActiveTab?.mode === 'ball-clone' && <BallCloneView />}
 
         {resolvedActiveTab?.mode === 'game-xo' && (
           <TicTacToeView onSwitchToBall={() => openGameTab('ball')} />
@@ -1146,6 +1345,8 @@ export default function App() {
         {resolvedActiveTab?.mode === 'morse' && <MorseView />}
 
         {resolvedActiveTab?.mode === 'pi' && <PiExplorerView />}
+
+        {resolvedActiveTab?.mode === 'roblox' && <RobloxModeView />}
 
         {resolvedActiveTab?.mode === 'extension' && (
           <ExtensionStudioView
@@ -1168,10 +1369,10 @@ export default function App() {
         )}
 
         {resolvedActiveTab?.mode === 'web' && (
-          <div className="relative h-full w-full bg-[#FFFFFF] dark:bg-[#0B120E]">
+          <div className="relative h-full w-full bg-gc-surface">
             {resolvedActiveTab.isLoading && !resolvedActiveTab.html ? (
-              <div className="h-full w-full flex flex-col items-center justify-center gap-3 text-sm text-[#4B5E53] dark:text-[#93A69B]">
-                <ShieldCheck className="w-8 h-8 text-[#16A34A] dark:text-[#34D399] animate-pulse" />
+              <div className="h-full w-full flex flex-col items-center justify-center gap-3 text-sm text-gc-muted">
+                <ShieldCheck className="w-8 h-8 text-gc-accent animate-pulse" />
                 <span>Limpiando rastreadores y aplicando modo oscuro...</span>
               </div>
             ) : (
@@ -1188,23 +1389,23 @@ export default function App() {
         )}
 
         {resolvedActiveTab?.mode === 'error' && (
-          <div className="h-full w-full overflow-y-auto flex items-center justify-center p-6 bg-[#F4F7F5] dark:bg-[#0B120E]">
-            <div className="max-w-lg w-full rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-6 space-y-4">
+          <div className="h-full w-full overflow-y-auto flex items-center justify-center p-6 bg-gc-bg">
+            <div className="max-w-lg w-full rounded-2xl border border-gc-border bg-gc-surface p-6 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] dark:bg-[#143324] text-[#16A34A] dark:text-[#34D399] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold font-display">
                     No se pudo cargar dentro del proxy aislado
                   </h2>
-                  <p className="text-xs text-[#4B5E53] dark:text-[#93A69B] truncate max-w-[340px]">
+                  <p className="text-xs text-gc-muted truncate max-w-[340px]">
                     {resolvedActiveTab.displayUrl}
                   </p>
                 </div>
               </div>
 
-              <p className="text-sm text-[#4B5E53] dark:text-[#93A69B] leading-relaxed">
+              <p className="text-sm text-gc-muted leading-relaxed">
                 {resolvedActiveTab.errorMessage ||
                   'El servidor de destino rechazó la conexión mediante proxy.'}
               </p>
@@ -1220,7 +1421,7 @@ export default function App() {
                         .split('/')[0]
                     )
                   }
-                  className="px-4 py-2 rounded-xl bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-gc-accent-solid text-gc-accent-on-solid text-xs font-semibold"
                 >
                   Buscar en DuckDuckGo privado
                 </button>
@@ -1228,7 +1429,7 @@ export default function App() {
                   href={resolvedActiveTab.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#D0DCD4] dark:border-[#26382E] text-xs font-medium hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gc-border text-xs font-medium hover:bg-gc-surface-2"
                 >
                   <span>Abrir directamente</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1236,7 +1437,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => loadTargetInTab(resolvedActiveTab.id, 'gc://newtab')}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25]"
+                  className="px-4 py-2 rounded-xl text-xs font-medium text-gc-muted hover:bg-gc-surface-2"
                 >
                   Volver al inicio
                 </button>
@@ -1249,7 +1450,7 @@ export default function App() {
         {toastMessage && (
           <div
             role="status"
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#111A15] dark:bg-[#E6ECE8] text-[#E6ECE8] dark:text-[#0B120E] text-xs font-medium shadow-xl border border-[#26382E] dark:border-[#D0DCD4]"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gc-surface text-gc-text text-xs font-medium shadow-xl border border-gc-border"
           >
             {toastMessage}
           </div>
@@ -1287,7 +1488,7 @@ function IconButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="p-2 rounded-full text-[#4B5E53] dark:text-[#93A69B] hover:text-[#0F1A14] dark:hover:text-[#E6ECE8] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] disabled:opacity-35 disabled:pointer-events-none m3-transition shrink-0"
+      className="p-2 rounded-full text-gc-muted hover:text-gc-text hover:bg-gc-surface-2 disabled:opacity-35 disabled:pointer-events-none m3-transition shrink-0"
     >
       {icon}
     </button>
@@ -1307,9 +1508,9 @@ function MenuButton({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] text-left m3-transition"
+      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gc-surface-2 text-left m3-transition"
     >
-      <span className="text-[#16A34A] dark:text-[#34D399] shrink-0">{icon}</span>
+      <span className="text-gc-accent shrink-0">{icon}</span>
       <span>{label}</span>
     </button>
   );

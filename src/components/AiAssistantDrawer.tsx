@@ -155,10 +155,10 @@ export function AiAssistantDrawer({
   return (
     <aside
       aria-label="Asistente Guardián Green AI"
-      className="w-full sm:w-[390px] shrink-0 h-full flex flex-col border-l border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] text-[#0F1A14] dark:text-[#E6ECE8] z-30"
+      className="w-full sm:w-[390px] shrink-0 h-full flex flex-col border-l border-gc-border bg-gc-surface text-gc-text z-30"
     >
       {/* Header with User's Character Icon */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#D0DCD4] dark:border-[#26382E] bg-[#F4F7F5] dark:bg-[#17231C]">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gc-border bg-gc-surface-2">
         <div className="flex items-center gap-3 min-w-0">
           {!avatarFailed ? (
             <img
@@ -166,10 +166,10 @@ export function AiAssistantDrawer({
               alt="Guardián Green AI"
               referrerPolicy="no-referrer"
               onError={() => setAvatarFailed(true)}
-              className="w-10 h-10 rounded-xl object-cover object-top border border-[#D0DCD4] dark:border-[#26382E] bg-[#0B120E] shrink-0"
+              className="w-10 h-10 rounded-xl object-cover object-top border border-gc-border bg-gc-bg shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-[#143324] text-[#34D399] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
           )}
@@ -177,7 +177,7 @@ export function AiAssistantDrawer({
             <h2 className="text-sm font-semibold font-display truncate">
               Guardián Green AI
             </h2>
-            <p className="text-[11px] text-[#4B5E53] dark:text-[#93A69B] truncate">
+            <p className="text-[11px] text-gc-muted truncate">
               Asistente privado con límites activos
             </p>
           </div>
@@ -189,7 +189,7 @@ export function AiAssistantDrawer({
             onClick={handleResetChat}
             title="Reiniciar conversación"
             aria-label="Reiniciar conversación"
-            className="p-1.5 rounded-lg text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] m3-transition"
+            className="p-1.5 rounded-lg text-gc-muted hover:bg-gc-surface-3 m3-transition"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -198,7 +198,7 @@ export function AiAssistantDrawer({
             onClick={onClose}
             title="Cerrar asistente"
             aria-label="Cerrar asistente"
-            className="p-1.5 rounded-lg text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] m3-transition"
+            className="p-1.5 rounded-lg text-gc-muted hover:bg-gc-surface-3 m3-transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -238,7 +238,7 @@ export function AiAssistantDrawer({
           if (msg.role === 'user') {
             return (
               <div key={msg.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] text-xs md:text-sm leading-relaxed">
+                <div className="max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-gc-accent-solid text-gc-accent-on-solid text-xs md:text-sm leading-relaxed">
                   {msg.text}
                 </div>
               </div>
@@ -275,14 +275,14 @@ export function AiAssistantDrawer({
                   src={CHARACTER_AVATAR}
                   alt="Guardián Green AI"
                   referrerPolicy="no-referrer"
-                  className="w-7 h-7 rounded-lg object-cover object-top border border-[#D0DCD4] dark:border-[#26382E] bg-[#0B120E] shrink-0 mt-0.5"
+                  className="w-7 h-7 rounded-lg object-cover object-top border border-gc-border bg-gc-bg shrink-0 mt-0.5"
                 />
               ) : (
-                <div className="w-7 h-7 rounded-lg bg-[#143324] text-[#34D399] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-lg bg-gc-tonal text-gc-accent flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
               )}
-              <div className="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-[#F4F7F5] dark:bg-[#17231C] border border-[#D0DCD4] dark:border-[#26382E] text-xs md:text-sm leading-relaxed whitespace-pre-wrap">
+              <div className="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-gc-surface-2 border border-gc-border text-xs md:text-sm leading-relaxed whitespace-pre-wrap">
                 {msg.text}
               </div>
             </div>
@@ -295,9 +295,9 @@ export function AiAssistantDrawer({
               src={CHARACTER_AVATAR}
               alt="Pensando"
               referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded-lg object-cover object-top border border-[#D0DCD4] dark:border-[#26382E] shrink-0"
+              className="w-7 h-7 rounded-lg object-cover object-top border border-gc-border shrink-0"
             />
-            <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-[#F4F7F5] dark:bg-[#17231C] border border-[#D0DCD4] dark:border-[#26382E] text-xs text-[#4B5E53] dark:text-[#93A69B]">
+            <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-gc-surface-2 border border-gc-border text-xs text-gc-muted">
               Verificando y escribiendo respuesta...
             </div>
           </div>
@@ -313,7 +313,7 @@ export function AiAssistantDrawer({
               key={prompt}
               type="button"
               onClick={() => sendMessage(prompt)}
-              className="text-[11px] px-2.5 py-1.5 rounded-xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#F4F7F5] dark:bg-[#17231C] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] text-left m3-transition"
+              className="text-[11px] px-2.5 py-1.5 rounded-xl border border-gc-border bg-gc-surface-2 hover:bg-gc-surface-3 text-left m3-transition"
             >
               {prompt}
             </button>
@@ -324,22 +324,22 @@ export function AiAssistantDrawer({
       {/* Input Form */}
       <form
         onSubmit={handleSubmit}
-        className="p-3 border-t border-[#D0DCD4] dark:border-[#26382E] bg-[#F4F7F5] dark:bg-[#17231C]"
+        className="p-3 border-t border-gc-border bg-gc-surface-2"
       >
-        <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#FFFFFF] dark:bg-[#0B120E] border border-[#D0DCD4] dark:border-[#26382E] focus-within:border-[#16A34A] dark:focus-within:border-[#34D399]">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-gc-bg border border-gc-border focus-within:border-gc-accent">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Pregunta algo al Guardián..."
             aria-label="Mensaje para Guardián Green AI"
-            className="flex-1 min-w-0 bg-transparent text-xs md:text-sm outline-none placeholder:text-[#4B5E53]/70 dark:placeholder:text-[#93A69B]/70"
+            className="flex-1 min-w-0 bg-transparent text-xs md:text-sm outline-none placeholder:text-gc-muted/70"
           />
           <button
             type="submit"
             disabled={!input.trim() || isSending}
             aria-label="Enviar mensaje"
-            className="p-2 rounded-xl bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] disabled:opacity-40 m3-transition shrink-0"
+            className="p-2 rounded-xl bg-gc-accent-solid text-gc-accent-on-solid disabled:opacity-40 m3-transition shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
           </button>

@@ -36,21 +36,21 @@ export function ExtensionStudioView({
   };
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-[#F4F7F5] dark:bg-[#0B120E] text-[#0F1A14] dark:text-[#E6ECE8]">
+    <div className="h-full w-full overflow-y-auto bg-gc-bg text-gc-text">
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-8">
         {/* Top Hero */}
-        <section className="rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <section className="rounded-2xl border border-gc-border bg-gc-surface p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#16A34A] dark:text-[#34D399]">
+            <div className="flex items-center gap-2 text-xs font-medium text-gc-accent">
               <Puzzle className="w-4 h-4" />
               <span>Extensión Manifest V3 · Chrome, Edge, Brave, Opera y Vivaldi</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold font-display tracking-tight">
               Integra Green Chrome en tu navegador de escritorio
             </h1>
-            <p className="text-sm text-[#4B5E53] dark:text-[#93A69B] leading-relaxed">
+            <p className="text-sm text-gc-muted leading-relaxed">
               Este paquete incluye bloqueo de anuncios a nivel de red con{' '}
-              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[#EBF1ED] dark:bg-[#17231C]">
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-gc-surface-2">
                 declarativeNetRequest
               </code>
               , inyección automática de modo oscuro Material, limpieza de parámetros UTM y apertura
@@ -62,12 +62,12 @@ export function ExtensionStudioView({
             <a
               href="/api/extension/download"
               download="green-chrome-extension.zip"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#16A34A] dark:bg-[#22C55E] text-white dark:text-[#052E16] text-sm font-semibold hover:opacity-95 m3-transition whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gc-accent-solid text-gc-accent-on-solid text-sm font-semibold hover:opacity-95 m3-transition whitespace-nowrap"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>Descargar Extensión (.zip)</span>
             </a>
-            <span className="text-xs text-center text-[#4B5E53] dark:text-[#93A69B]">
+            <span className="text-xs text-center text-gc-muted">
               Incluye manifest.json, reglas e iconos PNG
             </span>
           </div>
@@ -101,7 +101,7 @@ export function ExtensionStudioView({
             <h2 className="text-sm font-semibold font-display">
               Vista previa de la extensión
             </h2>
-            <p className="text-xs text-[#4B5E53] dark:text-[#93A69B]">
+            <p className="text-xs text-gc-muted">
               Así luce el menú emergente al fijar Green Chrome en la barra de tu navegador:
             </p>
             <ExtensionPopupPopover
@@ -112,9 +112,9 @@ export function ExtensionStudioView({
               onShredSession={onShredSession}
               onOpenExtensionStudio={() => {}}
             />
-            <div className="rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-4 space-y-2 text-xs text-[#4B5E53] dark:text-[#93A69B]">
-              <div className="flex items-center gap-2 text-[#0F1A14] dark:text-[#E6ECE8] font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#16A34A] dark:text-[#34D399]" />
+            <div className="rounded-2xl border border-gc-border bg-gc-surface p-4 space-y-2 text-xs text-gc-muted">
+              <div className="flex items-center gap-2 text-gc-text font-medium">
+                <ShieldCheck className="w-4 h-4 text-gc-accent" />
                 <span>Capacidades verificadas en el paquete</span>
               </div>
               <div className="flex items-center gap-2">
@@ -128,8 +128,8 @@ export function ExtensionStudioView({
             </div>
           </div>
 
-          <div className="lg:col-span-8 rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#D0DCD4] dark:border-[#26382E]">
+          <div className="lg:col-span-8 rounded-2xl border border-gc-border bg-gc-surface overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-gc-border">
               <div className="flex flex-wrap items-center gap-1.5">
                 {EXTENSION_FILES.map((file) => (
                   <button
@@ -138,8 +138,8 @@ export function ExtensionStudioView({
                     onClick={() => setSelectedPath(file.path)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-mono m3-transition whitespace-nowrap ${
                       selectedPath === file.path
-                        ? 'bg-[#DCFCE7] dark:bg-[#143324] text-[#14532D] dark:text-[#A7F3D0] font-semibold'
-                        : 'text-[#4B5E53] dark:text-[#93A69B] hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25]'
+                        ? 'bg-gc-tonal text-gc-on-tonal font-semibold'
+                        : 'text-gc-muted hover:bg-gc-surface-2'
                     }`}
                   >
                     {file.path}
@@ -149,11 +149,11 @@ export function ExtensionStudioView({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D0DCD4] dark:border-[#26382E] text-xs font-medium hover:bg-[#EBF1ED] dark:hover:bg-[#1E2E25] m3-transition whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gc-border text-xs font-medium hover:bg-gc-surface-2 m3-transition whitespace-nowrap shrink-0"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#34D399]" />
+                    <Check className="w-3.5 h-3.5 text-gc-accent" />
                     <span>Copiado</span>
                   </>
                 ) : (
@@ -165,11 +165,11 @@ export function ExtensionStudioView({
               </button>
             </div>
 
-            <div className="px-4 py-2 border-b border-[#D0DCD4] dark:border-[#26382E] bg-[#F4F7F5] dark:bg-[#17231C] text-xs text-[#4B5E53] dark:text-[#93A69B]">
+            <div className="px-4 py-2 border-b border-gc-border bg-gc-bg text-xs text-gc-muted">
               {activeFile.description}
             </div>
 
-            <pre className="p-4 text-xs font-mono leading-relaxed overflow-x-auto max-h-[460px] overflow-y-auto text-[#0F1A14] dark:text-[#E6ECE8]">
+            <pre className="p-4 text-xs font-mono leading-relaxed overflow-x-auto max-h-[460px] overflow-y-auto text-gc-text">
               <code>{activeFile.content}</code>
             </pre>
           </div>
@@ -191,15 +191,15 @@ function StepCard({
   body: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#D0DCD4] dark:border-[#26382E] bg-[#FFFFFF] dark:bg-[#111A15] p-5 space-y-2">
+    <div className="rounded-2xl border border-gc-border bg-gc-surface p-5 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono font-semibold text-[#16A34A] dark:text-[#34D399]">
+        <span className="text-xs font-mono font-semibold text-gc-accent">
           Paso {step}
         </span>
-        <span className="text-[#16A34A] dark:text-[#34D399]">{icon}</span>
+        <span className="text-gc-accent">{icon}</span>
       </div>
       <h3 className="text-sm font-semibold font-display">{title}</h3>
-      <p className="text-xs text-[#4B5E53] dark:text-[#93A69B] leading-relaxed">{body}</p>
+      <p className="text-xs text-gc-muted leading-relaxed">{body}</p>
     </div>
   );
 }

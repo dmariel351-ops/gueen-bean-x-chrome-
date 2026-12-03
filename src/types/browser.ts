@@ -34,7 +34,10 @@ export interface BrowserTab {
     | 'fractals'
     | 'journal'
     | 'morse'
-    | 'pi';
+    | 'pi'
+    | 'roblox'
+    | 'ball-clone'
+    | 'settings';
   isLoading: boolean;
   html: string;
   errorMessage?: string;
